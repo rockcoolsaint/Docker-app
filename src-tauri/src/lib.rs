@@ -185,14 +185,12 @@ async fn kill_container(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    dotenvy::dotenv().ok();
-
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .manage(AppState {
             docker: Docker::connect_with_unix(&env::var("UNIX_SOCKET_PATH").unwrap_or_default(),
-        120, //Timeout in seconds
-        bollard::API_DEFAULT_VERSION).unwrap()
+            120, //Timeout in seconds
+            bollard::API_DEFAULT_VERSION).unwrap()
         })
         .invoke_handler(tauri::generate_handler![list_containers, list_images, emit_logs, create_container, remove_image, stop_container, kill_container])
         .run(tauri::generate_context!())
